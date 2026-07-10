@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>Turiya · A Daily Sanctuary</title>
+<meta name="description" content="Turiya — the fourth state, the quiet awareness beneath waking, dream, and sleep. One story, one deeper teaching, one small practice, offered anew each day.">
+<meta name="theme-color" content="#F1EEE6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turiya">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Turiya%22%2C%22short_name%22%3A%22Turiya%22%2C%22description%22%3A%22The%20fourth%20state%20%E2%80%94%20a%20daily%20sanctuary%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F1EEE6%22%2C%22theme_color%22%3A%22%23F1EEE6%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%25270%25200%2520180%2520180%2527%253E%253Crect%2520width%3D%2527180%2527%2520height%3D%2527180%2527%2520rx%3D%252740%2527%2520fill%3D%2527%2523354A3D%2527%2F%253E%253Ccircle%2520cx%3D%252790%2527%2520cy%3D%252790%2527%2520r%3D%252764%2527%2520fill%3D%2527none%2527%2520stroke%3D%2527%252393A08B%2527%2520stroke-width%3D%25272.5%2527%2520opacity%3D%25270.55%2527%2F%253E%253Ccircle%2520cx%3D%252790%2527%2520cy%3D%252790%2527%2520r%3D%252746%2527%2520fill%3D%2527none%2527%2520stroke%3D%2527%2523DCD3BE%2527%2520stroke-width%3D%25272.5%2527%2520opacity%3D%25270.75%2527%2F%253E%253Ccircle%2520cx%3D%252790%2527%2520cy%3D%252790%2527%2520r%3D%252728%2527%2520fill%3D%2527none%2527%2520stroke%3D%2527%2523A99569%2527%2520stroke-width%3D%25272.5%2527%2F%253E%253Ccircle%2520cx%3D%252790%2527%2520cy%3D%252790%2527%2520r%3D%252710%2527%2520fill%3D%2527%2523FAF8F4%2527%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23354A3D'/%3E%3Ccircle cx='90' cy='90' r='64' fill='none' stroke='%2393A08B' stroke-width='2.5' opacity='0.55'/%3E%3Ccircle cx='90' cy='90' r='46' fill='none' stroke='%23DCD3BE' stroke-width='2.5' opacity='0.75'/%3E%3Ccircle cx='90' cy='90' r='28' fill='none' stroke='%23A99569' stroke-width='2.5'/%3E%3Ccircle cx='90' cy='90' r='10' fill='%23FAF8F4'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23354A3D'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2393A08B' stroke-width='2' opacity='0.6'/%3E%3Ccircle cx='50' cy='50' r='21' fill='none' stroke='%23DCD3BE' stroke-width='2.5'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23FAF8F4'/%3E%3C/svg%3E">
+
+<!--
+  ============================================================================
+  KANSHŌ (観照) — "contemplative seeing"
+  ----------------------------------------------------------------------------
+  A single-file, vanilla HTML/CSS/JS daily spiritual companion.
+  Architecture overview (search these tags to jump around):
+
+    §DATA        — the content store. Swap this whole block for a fetch()
+                    to a JSON file or API without touching anything else.
+    §STATE       — day-seeded selection + localStorage persistence.
+    §RENDER      — DOM painting, all from the single `today` object,
+                    including the story, the deeper teaching, and practice.
+    §INTERACTION — practice completion, progress bar scrubbing, etc.
+    §BOOT        — loading sequence + service-worker-less offline cache.
+
+  To go live on GitHub Pages: commit this file as index.html in a repo,
+  enable Pages on the main branch, done. No build step required.
+  ============================================================================
+-->
+
+<style>
+  /* ============================== TOKENS ============================== */
+  :root{
+    --cream:      #F1EEE6;
+    --off-white:  #FAF8F4;
+    --sand:       #DCD3BE;
+    --sage:       #93A08B;
+    --sage-deep:  #758070;
+    --gold:       #A99569;
+    --charcoal:   #43403B;
+    --charcoal-soft: #706A62;
+    --forest:     #46604F;
+    --forest-deep:#354A3D;
+    --line:       rgba(67,64,59,0.08);
+    --glass:      rgba(255,253,248,0.5);
+    --glass-edge: rgba(255,255,255,0.55);
+    --shadow-soft: 0 1px 2px rgba(67,64,59,0.03), 0 14px 34px -14px rgba(67,64,59,0.10);
+    --shadow-deep: 0 20px 60px -20px rgba(53,74,61,0.25);
+    --r-lg: 28px;
+    --r-md: 18px;
+    --r-sm: 12px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html{ -webkit-text-size-adjust: 100%; }
+
+  html, body{
+    margin:0; padding:0;
+    background: var(--cream);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  body{
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 70% 45% at 50% -6%, rgba(143,160,132,0.16), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 88% 18%, rgba(176,141,87,0.10), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 10% 96%, rgba(47,74,61,0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  h1,h2,h3,.serif{
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: 0.01em;
+    color: var(--charcoal);
+    margin: 0;
+  }
+
+  .kanji{ font-family: 'Shippori Mincho', 'Cormorant Garamond', serif; }
+
+  a{ color: inherit; }
+  button{ font-family: inherit; }
+
+  ::selection{ background: var(--sage); color: var(--off-white); }
+
+  /* focus visibility for keyboard users */
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
+    outline: 2px solid var(--forest);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ============================== LOADER ============================== */
+  #loader{
+    position: fixed; inset: 0; z-index: 999;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap: 28px;
+    background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(147,160,139,0.14), transparent 70%), var(--cream);
+    transition: opacity .9s var(--ease), visibility .9s var(--ease);
+  }
+  #loader.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-rings{
+    width:88px; height:88px; position:relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .loader-rings .ring{
+    position:absolute; border-radius:50%;
+    border: 1px solid var(--sage-deep);
+    opacity: 0;
+    animation: ringBreathe 4.8s ease-in-out infinite;
+  }
+  .loader-rings .ring:nth-child(1){ width:30px; height:30px; animation-delay: 0s; }
+  .loader-rings .ring:nth-child(2){ width:56px; height:56px; animation-delay: .5s; border-color: var(--sage); }
+  .loader-rings .ring:nth-child(3){ width:88px; height:88px; animation-delay: 1s; border-color: var(--sand); }
+  .loader-rings .core{
+    width:10px; height:10px; border-radius:50%;
+    background: var(--forest);
+    animation: coreBreathe 4.8s ease-in-out infinite;
+  }
+  @keyframes ringBreathe{
+    0%{ transform: scale(0.72); opacity: 0; }
+    35%{ opacity: 0.55; }
+    70%{ transform: scale(1); opacity: 0.15; }
+    100%{ transform: scale(1.05); opacity: 0; }
+  }
+  @keyframes coreBreathe{
+    0%,100%{ transform: scale(1); opacity: 0.7; }
+    50%{ transform: scale(1.6); opacity: 1; }
+  }
+  .loader-text{
+    font-family:'Cormorant Garamond', serif; font-weight: 600;
+    font-size: 15px; color: var(--charcoal-soft); letter-spacing: 0.05em;
+    animation: textFade 4.8s ease-in-out infinite;
+  }
+  @keyframes textFade{
+    0%,100%{ opacity: 0.55; }
+    50%{ opacity: 1; }
+  }
+
+  /* ============================== LAYOUT ============================== */
+  .app{
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(28px + var(--safe-top)) 20px calc(56px + var(--safe-bottom));
+    position: relative;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .9s var(--ease), transform .9s var(--ease);
+  }
+  .app.in{ opacity:1; transform: translateY(0); }
+
+  /* -------- HERO -------- */
+  .hero{
+    position: relative;
+    padding: 26px 6px 34px;
+    text-align: center;
+    overflow: visible;
+  }
+  .hero-kanji{
+    position:absolute; top:-18px; left:50%; transform: translateX(-50%);
+    font-size: 168px; line-height:1;
+    color: var(--sage);
+    opacity: 0.14;
+    user-select:none; pointer-events:none;
+    z-index:0;
+    animation: kanjiBreathe 9s ease-in-out infinite;
+  }
+  @keyframes kanjiBreathe{
+    0%,100%{ transform: translateX(-50%) scale(1); opacity:0.12; }
+    50%{ transform: translateX(-50%) scale(1.035); opacity:0.19; }
+  }
+  .hero-inner{ position: relative; z-index: 1; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--sage-deep); font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .eyebrow .dot{ width:5px; height:5px; border-radius:50%; background: var(--gold); }
+  .hero h1{
+    font-size: 34px; font-weight: 700;
+    color: var(--forest-deep);
+    margin-bottom: 8px;
+  }
+  .hero p.date{
+    font-size: 14px; color: var(--charcoal-soft); font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .day-count{
+    margin-top:18px; font-size:12px; color: var(--charcoal-soft);
+    opacity:0.7;
+  }
+
+  /* -------- CARD SHELL -------- */
+  .card{
+    position: relative;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(18px) saturate(1.1);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    animation: rise .8s var(--ease) both;
+  }
+  .card + .card{ animation-delay: .08s; }
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .card::before{
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(150deg, rgba(255,255,255,0.5), transparent 40%);
+    pointer-events:none;
+  }
+  .card-label{
+    display:flex; align-items:center; gap:10px;
+    font-size: 11px; letter-spacing:0.14em; text-transform:uppercase;
+    color: var(--gold); font-weight:700; margin-bottom: 14px;
+  }
+  .card-label .rule{ flex:1; height:1px; background: linear-gradient(90deg, var(--line), transparent); }
+
+  /* -------- STORY CARD -------- */
+  .story-title{
+    font-size: 27px; font-weight: 700; line-height:1.25;
+    margin-bottom: 14px; color: var(--forest-deep);
+  }
+  .story-summary{
+    font-size: 15.5px; color: var(--charcoal); opacity: 0.92;
+    margin-bottom: 18px;
+  }
+  .insight-block{
+    background: rgba(143,160,132,0.13);
+    border-left: 2px solid var(--sage-deep);
+    border-radius: var(--r-sm);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .insight-block .tag{
+    font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--sage-deep); font-weight:700; margin-bottom:6px; display:block;
+  }
+  .insight-block p{
+    font-family:'Cormorant Garamond', serif; font-weight: 700;
+    font-size: 17.5px; line-height:1.5; color: var(--forest-deep); margin:0;
+  }
+  .reflections{ margin-top: 20px; }
+  .reflections .tag{
+    font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--charcoal-soft); font-weight:700; margin-bottom:10px; display:block;
+  }
+  .reflections ul{ margin:0; padding:0; list-style:none; }
+  .reflections li{
+    position:relative; padding-left: 20px; margin-bottom: 10px;
+    font-size: 14.5px; color: var(--charcoal-soft); font-weight: 500;
+    font-family:'Cormorant Garamond', serif;
+  }
+  .reflections li::before{
+    content:''; position:absolute; left:0; top:9px;
+    width:6px; height:6px; border-radius:50%;
+    border:1px solid var(--gold);
+  }
+
+  /* -------- GOING DEEPER CARD -------- */
+  .deeper-text{
+    font-size: 15px; line-height: 1.75; color: var(--charcoal); opacity: 0.94;
+  }
+
+  /* -------- PRACTICE CARD -------- */
+  .practice-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom: 6px; }
+  .practice-title{ font-size: 22px; font-weight:700; color: var(--forest-deep); }
+  .duration-chip{
+    flex-shrink:0; font-size: 11.5px; font-weight:700; color: var(--forest);
+    background: var(--sand); padding: 5px 11px; border-radius: 999px;
+    white-space:nowrap;
+  }
+  .practice-source{
+    font-size: 11px; letter-spacing:0.1em; text-transform:uppercase;
+    color: var(--sage-deep); font-weight:700; margin-bottom: 14px;
+  }
+  .practice-desc{ font-size: 15px; color: var(--charcoal); opacity:0.92; margin-bottom:16px; }
+  .benefit-row{
+    display:flex; gap:10px; align-items:flex-start;
+    background: rgba(176,141,87,0.12); border-radius: var(--r-sm);
+    padding: 13px 15px; margin-bottom: 22px;
+  }
+  .benefit-row svg{ flex-shrink:0; margin-top:2px; width:16px; height:16px; color: var(--gold); }
+  .benefit-row p{ margin:0; font-size: 13.5px; color: var(--charcoal-soft); }
+  .benefit-row strong{ color: var(--charcoal); }
+
+  .complete-btn{
+    width:100%; border:none; cursor:pointer;
+    background: var(--forest); color: var(--off-white);
+    font-size: 15px; font-weight: 600; letter-spacing:0.02em;
+    padding: 16px 20px; border-radius: 999px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    transition: transform .2s var(--ease), background .3s var(--ease), box-shadow .3s var(--ease);
+    box-shadow: 0 10px 26px -8px rgba(47,74,61,0.5);
+  }
+  .complete-btn:active{ transform: scale(0.98); }
+  .complete-btn.done{
+    background: var(--sage-deep);
+  }
+  .complete-btn svg{ width:17px; height:17px; }
+
+  /* completion overlay */
+  #completion{
+    position: fixed; inset:0; z-index: 200;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(46,43,38,0.42);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition: opacity .45s var(--ease), visibility .45s var(--ease);
+    padding: 24px;
+  }
+  #completion.show{ opacity:1; visibility:visible; pointer-events:auto; }
+  .completion-card{
+    background: var(--off-white); border-radius: var(--r-lg);
+    padding: 40px 30px; text-align:center; max-width: 340px;
+    box-shadow: var(--shadow-deep);
+    transform: scale(0.9) translateY(10px);
+    transition: transform .5s var(--ease);
+  }
+  #completion.show .completion-card{ transform: scale(1) translateY(0); }
+  .completion-orb{
+    width:64px; height:64px; margin: 0 auto 22px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--sage), var(--forest));
+    animation: breathe 3.4s ease-in-out infinite;
+    box-shadow: 0 0 0 8px rgba(143,160,132,0.15);
+  }
+  @keyframes breathe{
+    0%,100%{ transform: scale(1); }
+    50%{ transform: scale(1.16); }
+  }
+  .completion-card h3{
+    font-size: 21px; font-weight:700; color: var(--forest-deep);
+    margin-bottom: 10px;
+  }
+  .completion-card p{ font-size: 13.5px; color: var(--charcoal-soft); margin-bottom: 22px; }
+  .completion-close{
+    border:none; background:transparent; color: var(--sage-deep);
+    font-size: 13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    cursor:pointer; padding: 8px 16px;
+  }
+
+  /* -------- FOOTER -------- */
+  footer{
+    text-align:center; padding-top: 18px;
+  }
+  footer .mark{
+    font-family:'Shippori Mincho', serif; font-size: 20px; color: var(--sage-deep);
+    opacity:0.55; margin-bottom: 8px;
+  }
+  footer p{ font-size: 11.5px; color: var(--charcoal-soft); opacity:0.55; letter-spacing:0.03em; }
+
+  .offline-banner{
+    display:none; align-items:center; gap:8px; justify-content:center;
+    background: var(--sand); color: var(--forest-deep);
+    font-size:12px; font-weight:600; padding: 9px 14px;
+    border-radius: 999px; margin: 0 auto 16px; width: fit-content;
+  }
+  .offline-banner.show{ display:flex; }
+  .offline-banner .pulse-dot{
+    width:6px; height:6px; border-radius:50%; background: var(--gold);
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+
+  .hero-kanji.is-deva{ font-size: 92px; top: 6px; letter-spacing: 0.02em; }
+  @media (min-width: 640px){
+    .hero h1{ font-size: 40px; }
+    .story-title{ font-size: 30px; }
+    .hero-kanji{ font-size: 200px; top:-26px; }
+    .hero-kanji.is-deva{ font-size: 108px; top: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================= LOADER ============================= -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="core"></div>
+  </div>
+  <p class="loader-text">gathering today's stillness…</p>
+</div>
+
+<!-- ============================= APP ============================= -->
+<main class="app" id="app" aria-live="polite">
+
+  <div class="offline-banner" id="offlineBanner">
+    <span class="pulse-dot"></span> You're offline — today's sanctuary is saved
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-kanji kanji" id="heroKanji" aria-hidden="true">静</div>
+    <div class="hero-inner">
+      <div class="eyebrow"><span class="dot"></span> Turiya · Today's Offering</div>
+      <h1 id="greeting">Good morning</h1>
+      <p class="date" id="dateLine">—</p>
+      <p class="day-count" id="dayCount"></p>
+    </div>
+  </section>
+
+  <!-- STORY CARD -->
+  <section class="card" aria-labelledby="storyTitle">
+    <div class="card-label">Daily Teaching <span class="rule"></span> <span id="storyTradition"></span></div>
+    <h2 class="story-title" id="storyTitle">—</h2>
+    <p class="story-summary" id="storySummary">—</p>
+    <div class="insight-block">
+      <span class="tag">The Insight</span>
+      <p id="storyInsight">—</p>
+    </div>
+    <div class="reflections">
+      <span class="tag">Sit with these</span>
+      <ul id="reflectionList"></ul>
+    </div>
+  </section>
+
+  <!-- DEEPER TEACHING CARD -->
+  <section class="card" aria-labelledby="deeperHeading">
+    <div class="card-label" id="deeperHeading">Going Deeper</div>
+    <p class="deeper-text" id="deeperText">—</p>
+  </section>
+
+  <!-- PRACTICE CARD -->
+  <section class="card" aria-labelledby="practiceTitle">
+    <div class="card-label">Today's Practice <span class="rule"></span></div>
+    <div class="practice-head">
+      <h2 class="practice-title" id="practiceTitle">—</h2>
+      <span class="duration-chip" id="practiceDuration">—</span>
+    </div>
+    <div class="practice-source" id="practiceSource"></div>
+    <p class="practice-desc" id="practiceDesc">—</p>
+    <div class="benefit-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 5.5 5.5 5.5 0 0 1 21.5 12c-2.5 4.65-9.5 9-9.5 9z"/></svg>
+      <p><strong>Why it helps: </strong><span id="practiceBenefit">—</span></p>
+    </div>
+    <button class="complete-btn" id="completeBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      <span id="completeLabel">Mark as complete</span>
+    </button>
+  </section>
+
+  <footer>
+    <div class="mark" id="footerKanji">静</div>
+    <p>Return tomorrow for a new offering · Day <span id="footerDay">—</span> of your practice</p>
+  </footer>
+</main>
+
+<!-- COMPLETION OVERLAY -->
+<div id="completion" role="dialog" aria-modal="true" aria-labelledby="completionTitle">
+  <div class="completion-card">
+    <div class="completion-orb"></div>
+    <h3 id="completionTitle">May your awareness deepen today.</h3>
+    <p>Today's practice has been received. Come back tomorrow for what's next.</p>
+    <button class="completion-close" id="completionClose">Close</button>
+  </div>
+</div>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script>
+(function(){
+  "use strict";
+
+  /* ==========================================================================
+     §DATA — the entire content store.
+     To connect a real backend later: replace this constant with
+       let DAILY_CONTENT = await fetch('/content/stories.json').then(r=>r.json());
+     Everything downstream (§STATE, §RENDER) already expects this exact shape,
+     so no other code needs to change.
+     ========================================================================== */
+  const DAILY_CONTENT = [
+    {
+      symbol: "静", symbolFont: "cjk", kanjiMeaning: "stillness",
+      tradition: "Osho · Awareness",
+      title: "The Witness Behind the Mind",
+      summary: "A teaching, in the spirit of Osho's discourses on witnessing, describes the mind as a passing sky of clouds — thoughts drifting through, dissolving, replaced by more. Most people believe they are the clouds. The invitation is to notice that something is watching the clouds, unmoved and unchanged, and that this quiet witness — not any single thought or mood — is closer to who you actually are.",
+      insight: "You are not the thought. You are the space in which the thought is noticed.",
+      deeper: "Notice what happens the next time a colleague criticizes your work in a meeting: there's a hot flash of embarrassment or defensiveness, and underneath it, if you pause, a quieter awareness simply registering 'this is uncomfortable.' That registering awareness doesn't blush or clench — it just knows. Try this tonight: when scrolling your phone and feeling a pang of comparison at someone else's vacation photos, instead of following the feeling into a story ('my life is boring'), just note 'comparison, arising' and feel how much lighter that is than believing the story outright.",
+      reflections: [
+        "When a strong emotion arises today, can you notice it without becoming it?",
+        "Who is it that is aware of your thinking, right now, as you read this?"
+      ],
+      practice: {
+        source: "Buddhism · Ānāpānasati", title: "Five-Minute Breath Awareness", duration: "5 min",
+        description: "Sit comfortably and close your eyes. Bring your full attention to the sensation of the breath entering and leaving the body. When the mind wanders, gently return to the next breath. No need to control it; only to notice it.",
+        benefit: "Anchoring attention in the breath quiets mental chatter and activates the body's natural relaxation response within minutes."
+      }
+    },
+    {
+      symbol: "空", symbolFont: "cjk", kanjiMeaning: "emptiness / openness",
+      tradition: "Zen · Parable",
+      title: "The Empty Boat",
+      summary: "In an old Taoist story retold widely in Zen teaching circles, a boatman crossing a foggy river is struck by another boat. Furious, he shouts — until the fog clears and he sees the other boat is empty, adrift with the current. His anger dissolves instantly, replaced by quiet amusement. Much of our anger is aimed at boats we assume are occupied.",
+      insight: "The sting isn't in the collision — it's in the story we tell about who's steering the other boat.",
+      deeper: "Imagine you text a friend something important and they don't reply for six hours. By hour three you've likely built an entire narrative — they're annoyed with you, they're ignoring you on purpose. Then they finally respond: 'sorry, my phone died at the gym.' The boat was never trying to hurt you; you built the anger out of a gap you filled with your own worst guess. The practice isn't to stop noticing the silence — it's to leave room for 'maybe their phone died' before reaching straight for 'they're ignoring me.'",
+      reflections: [
+        "Where in your life have you been angry at an 'empty boat' — a person who meant no harm?",
+        "Can you meet one frustration today as if the other boat were empty?"
+      ],
+      practice: {
+        source: "Reiki · Self-Treatment", title: "Hands-on Heart Self-Healing", duration: "10 min",
+        description: "Sit or lie down comfortably. Rest both palms gently over the center of your chest, one over the other. Close your eyes and simply hold this position, breathing naturally, letting warmth build under your palms.",
+        benefit: "The stillness and self-touch calm the nervous system and gently redirect attention inward, away from rumination."
+      }
+    },
+    {
+      symbol: "道", symbolFont: "cjk", kanjiMeaning: "the way",
+      tradition: "Tao · Wu Wei",
+      title: "Flowing Like Water",
+      summary: "The Tao Te Ching praises water as the softest thing, yet capable of wearing down the hardest stone — not through force, but through patient yielding. Much daily suffering comes from forcing outcomes rather than moving with what the moment actually offers. Water does not fight the rock; it finds the way around, and in time, through.",
+      insight: "Effortless doesn't mean passive. It means moving in harmony with what's actually here, not what you wish were here.",
+      deeper: "Picture negotiating a raise with a script for exactly how the conversation should go. The moment your manager says something you didn't plan for, the rehearsed conversation collapses and you're left scrambling. A more water-like approach is arriving with a clear intention — I want to be paid fairly — while staying loose about the exact route there, listening to what's actually said instead of what you scripted. The same applies to a delayed flight: fighting the delay by pacing and fuming changes nothing about the flight, only about your evening.",
+      reflections: [
+        "Where today are you forcing something that might instead be allowed to flow?",
+        "What would 'yielding without giving up' look like in one situation you're facing?"
+      ],
+      practice: {
+        source: "Buddhism · Metta", title: "Loving-Kindness Meditation", duration: "10 min",
+        description: "Sit quietly and silently offer the phrase 'may you be well, may you be at ease' — first to yourself, then to someone you love, then to someone neutral, then to someone difficult.",
+        benefit: "Metta practice has been shown to increase positive emotion and reduce hostility, even after a single short session."
+      }
+    },
+    {
+      symbol: "心", symbolFont: "cjk", kanjiMeaning: "heart-mind",
+      tradition: "Zen · Koan",
+      title: "Two Monks and the River",
+      summary: "A well-known Zen story tells of two traveling monks who meet a woman unable to cross a swollen river. One monk carries her across, sets her down, and the two continue on. Hours later the second monk bursts out, scolding the first. The first monk replies simply: 'I set her down by the river. Are you still carrying her?'",
+      insight: "The event ends when it ends. What continues afterward is a story we choose to keep carrying.",
+      deeper: "Think of an argument with a family member from a holiday dinner three years ago that still tightens your chest whenever their name comes up. The dinner itself lasted maybe twenty minutes. Everything since — the replaying, the rehearsed comeback lines — is you still carrying the woman by the river. This doesn't mean forcing forgiveness you don't feel; it means honestly noticing how much of today's tension belongs to an event that ended long ago, and asking whether you're ready to set that particular weight down, even just for this afternoon.",
+      reflections: [
+        "What are you still 'carrying' from an event that, in truth, ended hours or years ago?",
+        "What would it feel like to set it down by the river today?"
+      ],
+      practice: {
+        source: "Buddhism · Noble Silence", title: "Ten Minutes of Silence", duration: "10 min",
+        description: "Choose ten uninterrupted minutes to remain completely silent — no talking, no phone, no music. Simply let the mind settle into the absence of speech.",
+        benefit: "Silence lowers cortisol and gives the nervous system rare, unfiltered space to reset outside constant verbal stimulation."
+      }
+    },
+    {
+      symbol: "水", symbolFont: "cjk", kanjiMeaning: "water",
+      tradition: "Zen · Koan",
+      title: "The Sound of One Hand",
+      summary: "A student is given the koan: 'You know the sound of two hands clapping — now show me the sound of one hand.' The point is not to find a clever answer, but to exhaust the analytical mind until it falls quiet enough to simply experience, rather than explain.",
+      insight: "Not every question is asking for an answer. Some are asking you to stop answering.",
+      deeper: "When something painful happens — a diagnosis, a layoff, a breakup — the mind often demands a complete explanation before it will let the feeling settle: why me, why now. Sometimes an answer exists and helps. But often, especially with grief or sudden change, there is no tidy answer, and the demand for one just keeps the wound open by insisting it must first be understood. The practice, in daily life, is choosing to let a genuinely unanswerable 'why' rest for now, the way you'd let a bruise rest instead of pressing on it every hour to check if it still hurts.",
+      reflections: [
+        "What question have you been trying to 'solve' that might instead need to be sat with?",
+        "Can you let one thing today remain unresolved, without discomfort?"
+      ],
+      practice: {
+        source: "Reiki · Grounding", title: "Earth Connection Visualization", duration: "7 min",
+        description: "Stand or sit with both feet flat on the floor. Place one hand on your lower belly. Imagine roots extending from your feet into the earth, drawing up a calm, steady energy with each inhale.",
+        benefit: "Grounding visualizations reduce anxious energy by redirecting attention from racing thoughts to steady bodily sensation."
+      }
+    },
+    {
+      symbol: "光", symbolFont: "cjk", kanjiMeaning: "light",
+      tradition: "Osho · Non-Attachment",
+      title: "Let the Flower Bloom",
+      summary: "A teaching in the spirit of Osho's discourses on becoming compares striving toward a fixed identity to pulling on a flower bud to make it open faster — it only tears. Growth cannot be forced into a shape decided in advance. It can only be given the right conditions: light, patience, and enough stillness for what's already inside to unfold on its own timing.",
+      insight: "You are not behind schedule. You are mid-bloom, and blooming has its own time.",
+      deeper: "It's easy to see a former classmate's promotion announcement online and feel a jolt of 'I should be further along by now.' That jolt is you pulling at your own petals. A flower doesn't compare its opening speed to the flower in the next pot; it opens according to its own light, soil, and season. This doesn't mean staying passive about your goals — it means separating genuine effort (watering the plant) from anxious forcing (yanking the bud), and noticing that the same energy spent on comparison could instead go toward whatever patience you're actually able to offer yourself this week.",
+      reflections: [
+        "Where are you pulling at your own petals, trying to force a growth that needs more time?",
+        "What is one 'right condition' — rest, honesty, patience — you could offer yourself today instead?"
+      ],
+      practice: {
+        source: "Buddhism · Mindful Movement", title: "Mindful Walking (Kinhin)", duration: "10 min",
+        description: "Walk slowly, indoors or outside, at roughly half your normal pace. Feel the lift of the heel, the placement of the foot, the shift of weight.",
+        benefit: "Slow walking meditation combines gentle movement with present-moment attention, easing restlessness without requiring stillness."
+      }
+    },
+    {
+      symbol: "息", symbolFont: "cjk", kanjiMeaning: "breath",
+      tradition: "Zen · Parable",
+      title: "The Master's Empty Cup",
+      summary: "A scholar visits a Zen master to learn, but spends the whole conversation explaining his own views. The master quietly pours tea into the scholar's cup — and keeps pouring after it's full, until it spills over the table. The master replies: 'Like this cup, you are full of your own opinions. How can I show you anything until you empty your cup?'",
+      insight: "Learning anything new requires a little room — a willingness to not already know.",
+      deeper: "Notice what happens the next time a friend starts venting about a problem and you find yourself already rehearsing advice before they've finished the sentence. Your cup was full before they even started pouring — so whatever they actually needed to say barely had anywhere to land. The empty cup, practiced daily, looks like letting someone finish a full sentence, or reading a differing opinion online all the way through, before deciding what you think of it. It's uncomfortable at first, because it means briefly not knowing, but it's the only way anything new has room to get in.",
+      reflections: [
+        "Where in your life is your 'cup' already full, leaving no room for a different view?",
+        "What is one belief you could hold a little more loosely today?"
+      ],
+      practice: {
+        source: "Buddhism · Mindful Eating", title: "Gratitude Before Nourishment", duration: "5 min",
+        description: "Before your next meal, pause for five slow breaths. Silently name three things this food required to reach you — sun, soil, hands, time.",
+        benefit: "Brief gratitude pauses before eating improve digestion via a calmer nervous system and build a habit of noticing abundance."
+      }
+    },
+
+    {
+      symbol: "चित्", symbolFont: "deva", kanjiMeaning: "consciousness",
+      tradition: "Shiva Sutra · caitanyam ātmā",
+      title: "Consciousness Is the Self",
+      summary: "The Shiva Sutras are said to open with a single direct declaration: caitanyam ātmā — consciousness itself is who you are. Most people search for the self somewhere else — in achievement, in relationships, in the endless commentary of the mind — when awareness, the very capacity by which anything is known at all, was never elsewhere to begin with.",
+      insight: "You are not looking for consciousness. Consciousness is what's doing the looking.",
+      deeper: "When someone loses a job they've held for years, it's common to feel a genuine identity crisis — 'if I'm not the VP of sales, who am I?' That crisis is real and painful, but it also reveals something interesting: the job title was never the thing that was aware of having the job in the first place. The same awareness that noticed the promotion, noticed the layoff, and is noticing this sentence right now, was present the entire time, underneath every title that came and went. You can test this on an ordinary day too — notice that the same 'you' watching your alarm at 7am is still there at 11pm, even though the roles in between constantly changed.",
+      reflections: [
+        "What have you been searching for outside yourself that might already be the awareness doing the searching?",
+        "Can you notice, for one full breath, simply the fact of being aware — before labeling it as anything?"
+      ],
+      practice: {
+        source: "Reiki · Receiving", title: "Palms-to-Sky Meditation", duration: "8 min",
+        description: "Sit with your spine tall and rest both open palms face-up on your knees. Breathe naturally and simply notice the openness of the gesture — nothing to grasp, nothing to push away, only receiving.",
+        benefit: "An open, upward palm posture is a classical cue for receptivity, gently easing the body out of a defensive or striving state."
+      }
+    },
+    {
+      symbol: "बंध", symbolFont: "deva", kanjiMeaning: "bondage",
+      tradition: "Shiva Sutra · jñānam bandhaḥ",
+      title: "The Cage Made of Concepts",
+      summary: "A second early teaching in this tradition holds that jñānam bandhaḥ — ordinary, limited knowledge is itself a form of bondage. Not knowledge as curiosity, but the fixed labels we lay over experience: 'I am this kind of person,' 'this always happens to me.' The very concepts that help us function can quietly become the walls of a cell we forget we built.",
+      insight: "The cage isn't around you. It's made of the sentences you keep repeating about yourself.",
+      deeper: "If you've said 'I'm just not a morning person' enough times, you've probably stopped questioning it and started treating it as biography rather than habit. The same happens with 'I'm bad with money' or 'I always mess up interviews' — a single hard chapter gets promoted to a permanent character trait, quietly ruling out any evidence to the contrary. A useful daily test: the next time you catch yourself using the phrase 'I always' or 'I never' about yourself, pause and ask whether it's actually always true, or whether it's just a sentence that's been repeated enough times to feel solid.",
+      reflections: [
+        "What is one fixed sentence about yourself you've repeated so often it feels like fact rather than habit?",
+        "What might today look like if you set that sentence down for just a few hours?"
+      ],
+      practice: {
+        source: "Buddhism · Ānāpānasati", title: "Five-Minute Breath Awareness", duration: "5 min",
+        description: "Sit comfortably and close your eyes. Bring full attention to the breath entering and leaving the body. Each time a familiar self-story arises, silently note 'thought' and return to breathing.",
+        benefit: "Naming a thought as simply 'thought' — rather than fact — begins to loosen its grip without needing to argue with it."
+      }
+    },
+    {
+      symbol: "उद्यम", symbolFont: "deva", kanjiMeaning: "upsurge / effort",
+      tradition: "Shiva Sutra · udyamo bhairavaḥ",
+      title: "The Spark Before the Thought",
+      summary: "This tradition points to udyamaḥ — the sudden, spontaneous upsurge of energy just before a thought, word, or action fully forms — as itself sacred, worthy of the name Bhairava, the vast and fearless. Not the finished action, but that first flicker of aliveness beneath it. Most of us rush past this spark straight into the doing; the practice is to notice it before it's spent.",
+      insight: "Before you do anything today, there is a flicker of pure aliveness. That flicker is the point, not just the doorway to the action.",
+      deeper: "There's a small window — often less than a second — between the urge to check your phone out of boredom and the actual reach for it, or between reading an infuriating email and typing the reply. Most of the time we're moving too fast to notice that window at all. Slowing down enough to catch it, even once a day, changes a surprising amount: the urge to send a heated reply, caught in that gap, often looks different ten minutes later. The practice isn't suppressing the impulse — it's simply noticing the flicker exists at all, which naturally creates a half-second of choice where before there was none.",
+      reflections: [
+        "Can you catch the tiny surge of energy just before your next action today, before rushing into the doing?",
+        "What changes if you treat that flicker as worthy of attention, not just a means to an end?"
+      ],
+      practice: {
+        source: "Reiki · Grounding", title: "Earth Connection Visualization", duration: "7 min",
+        description: "Stand or sit with both feet flat on the floor. Place one hand on your lower belly. Imagine roots extending from your feet into the earth, drawing up a calm, steady energy with each inhale.",
+        benefit: "Grounding gives the nervous system a stable base from which to notice subtler internal sensations, like a rising impulse."
+      }
+    },
+    {
+      symbol: "इच्छा", symbolFont: "deva", kanjiMeaning: "will",
+      tradition: "Shiva Sutra · icchā-śakti",
+      title: "The Untouched Wanting",
+      summary: "Icchā-śakti, the power of will, is described in this tradition as pure and untouched — likened to an eternal virgin, meaning intention exists whole and clean before it's twisted by fear, grasping, or comparison. A wish to grow, to connect, to create is not the problem; what corrodes it is everything we pile onto that wish afterward.",
+      insight: "Your wanting isn't the problem. The fear you've stacked on top of it is.",
+      deeper: "Say you have a quiet wish to write, but every time you sit down, a louder voice interrupts with 'who do you think you are' or 'you'll never finish it anyway.' The wish to write and the fear of judgment are not the same feeling, even though they arrive fused together and feel like one heavy blob called 'I guess I don't really want to.' Try separating them on paper: write the wish in one sentence, and the fear in a completely separate sentence below it. Most people find the wish, alone, is smaller, calmer, and far less dramatic than the fear sitting on top of it.",
+      reflections: [
+        "What is one wish you have that feels clean, before any fear about pursuing it gets added on?",
+        "Can you name today's fear separately from today's wanting, instead of letting them merge into one feeling?"
+      ],
+      practice: {
+        source: "Buddhism · Metta", title: "Loving-Kindness Meditation", duration: "10 min",
+        description: "Sit quietly and silently offer 'may you be well, may you be at ease' — first to yourself, then outward to others, letting each phrase soften any grasping underneath your day's wishes.",
+        benefit: "Directing goodwill toward yourself first often reveals how much fear, not desire itself, has been driving the tension."
+      }
+    },
+    {
+      symbol: "दृश्य", symbolFont: "deva", kanjiMeaning: "the seen",
+      tradition: "Shiva Sutra · dṛśyam śarīram",
+      title: "The World Is Not Separate From You",
+      summary: "One teaching in this tradition treats the visible world itself as an extension of the self, rather than something wholly outside it — much as your own body isn't experienced as foreign territory. This isn't a claim that nothing else exists; it's an invitation to notice how much distance we manufacture between 'me' and 'everything out there,' distance that often feeds loneliness more than it protects us.",
+      insight: "The line between you and the world is thinner, and more chosen, than it feels most days.",
+      deeper: "It's a strange, common modern experience to feel intensely lonely while scrolling through hundreds of other people's posts — surrounded by others, yet behind a hard wall of 'me' versus 'everyone else out there.' On a commute, the same wall shows up as treating fellow passengers as obstacles to get around rather than people also trying to get somewhere. A small daily experiment: pick one stranger today — a cashier, a delivery driver, a fellow commuter — and silently acknowledge that they're navigating a full day exactly as complicated as yours. That's the wall softening, even briefly, without needing to talk to anyone.",
+      reflections: [
+        "Where today have you drawn a hard line between 'yourself' and 'the world out there' that might not need to be so sharp?",
+        "What would soften if you treated one stranger today as less separate from you than habit suggests?"
+      ],
+      practice: {
+        source: "Buddhism · Mindful Movement", title: "Mindful Walking (Kinhin)", duration: "10 min",
+        description: "Walk slowly, feeling the ground meet your feet. Notice that the ground is holding you the same way it holds every other walker — not separate support, but shared support.",
+        benefit: "Slow walking with this framing gently dissolves the felt boundary between self and surroundings, easing isolation."
+      }
+    },
+    {
+      symbol: "जागृत", symbolFont: "deva", kanjiMeaning: "waking",
+      tradition: "Shiva Sutra · jñānam jāgrat",
+      title: "Waking Is Only Half the Picture",
+      summary: "This tradition names the ordinary waking state itself as a limited kind of knowing — useful for getting through a day, but only one of several modes consciousness moves through, alongside dream and deep sleep. The invitation isn't to distrust waking life, but to stop assuming it's the only lens through which anything true can be seen.",
+      insight: "What you call 'reality' during the day is one state among several your own consciousness already knows how to enter.",
+      deeper: "A worry that seems airtight and undeniable at 3am often looks wildly overblown by 9am — same mind, same facts, wildly different verdict, simply because the state changed. If waking logic alone can shift that dramatically within six hours, it's worth holding daytime 'certainties' a little more loosely too, especially the harsh 3am kind that sometimes leaks into daylight. Some people also find that a recurring dream about being chased or abandoned points to a real daytime feeling — of being pressured, or overlooked — worth paying attention to, even though the dream itself wasn't literally true.",
+      reflections: [
+        "What might you be treating as absolute fact simply because it appeared during waking hours?",
+        "Can you recall a dream that revealed something true about your waking life, even symbolically?"
+      ],
+      practice: {
+        source: "Yogic Self-Inquiry", title: "Witnessing the Three States", duration: "5 min",
+        description: "Lying down before sleep, silently and slowly note to yourself: 'I am awake... now growing drowsy... soon I will dream.' Simply observe the transition without trying to stay awake or fall asleep faster.",
+        benefit: "Gently observing the shift between states builds the same 'witnessing' muscle used in daytime awareness practice."
+      }
+    },
+    {
+      symbol: "तुरीय", symbolFont: "deva", kanjiMeaning: "the fourth state",
+      tradition: "Shiva Sutra tradition · turīya",
+      title: "The Fourth State",
+      summary: "Beyond waking, dreaming, and deep sleep, this tradition names a fourth state — turīya — a quiet background awareness present in all three, the way a screen remains present beneath every changing scene of a film. You've likely brushed against it in the still gap between two thoughts, or in the moment just after waking, before the day's plans arrive.",
+      insight: "There is a background awareness that never actually leaves — you've simply been watching the scenes, not the screen.",
+      deeper: "There's a brief window most mornings — after your eyes open but before you've grabbed your phone — where there's no agenda yet, no inbox, no plan, just quiet awareness of being awake. Most of us fill that window within seconds by reaching for a screen. Try, just once this week, letting that window stretch to a full sixty seconds before reaching for anything. What's present in that minute — not sleepy, not yet busy — is closer to what this tradition calls the background awareness beneath all three ordinary states.",
+      reflections: [
+        "Can you recall the last time you noticed the quiet gap between two thoughts, even briefly?",
+        "What does the very first moment after waking feel like, before any plan or worry arrives?"
+      ],
+      practice: {
+        source: "Buddhism · Noble Silence", title: "Ten Minutes of Silence", duration: "10 min",
+        description: "Sit in complete silence for ten minutes. Rather than watching your thoughts, try resting attention on the quiet that exists in the pauses between them.",
+        benefit: "Resting in the pauses between thoughts, rather than the thoughts themselves, is a direct, gentle taste of background awareness."
+      }
+    },
+    {
+      symbol: "स्पंद", symbolFont: "deva", kanjiMeaning: "vibration",
+      tradition: "Shiva Sutra tradition · spanda",
+      title: "The Subtle Pulse Beneath Stillness",
+      summary: "A related concept in this tradition, spanda, describes a subtle, continuous pulse or vibration animating even the stillest moment — the way a seemingly calm lake still holds a faint tremor of life beneath its surface. Stillness, in this view, isn't the absence of movement; it's movement so fine and unified that it no longer feels like disturbance.",
+      insight: "True stillness isn't frozen. It's a vibration so harmonious it stops feeling like motion at all.",
+      deeper: "Compare two kinds of 'still': sitting on a park bench watching leaves move, fully alert and quietly alive, versus lying on the couch numbly scrolling for the fourth hour, barely present at all. Both look motionless from across the room, but one is full of subtle aliveness and the other is closer to shutting down. The practice is learning to tell these two stillnesses apart in your own body — checking, the next time you're 'resting,' whether you're actually resting or just gone quiet and flat, and choosing the bench over the scroll when you can.",
+      reflections: [
+        "Where in your body can you feel the faintest pulse of aliveness right now, even while sitting still?",
+        "Has 'calm' ever felt more alive to you than 'busy' — what was different about that moment?"
+      ],
+      practice: {
+        source: "Reiki · Self-Treatment", title: "Hands-on Heart Self-Healing", duration: "10 min",
+        description: "Rest both palms over your chest and simply feel your own heartbeat under your hands — the subtlest, most constant pulse you have direct access to.",
+        benefit: "Directly feeling your own pulse anchors attention in the body's quiet, continuous rhythm rather than mental noise."
+      }
+    },
+    {
+      symbol: "मुक्ति", symbolFont: "deva", kanjiMeaning: "freedom",
+      tradition: "Shiva Sutra tradition · svātantrya",
+      title: "The Freedom You Already Have",
+      summary: "This tradition speaks of svātantrya — the innate freedom of consciousness to take whatever form it likes, unforced by outside conditions. Applied gently to daily life: circumstances shape what's possible, but they rarely fully dictate the inner stance you take toward them. That sliver of choice, however small, is described here as never actually absent — only unnoticed.",
+      insight: "Even in a tight corner, some sliver of inner freedom remains — the practice is noticing it, not manufacturing it.",
+      deeper: "You can't always leave a dull meeting, skip an obligatory family gathering, or avoid a long line at the DMV. But you retain, even there, a genuine choice about your inner stance: seething the entire time, or deciding — freely, not because someone told you to — to use the wait as five unplanned minutes to breathe or just be bored without resenting it. That choice is small, but it's real, and it's yours regardless of how stuck the outer situation is. Noticing it, instead of assuming you have zero freedom just because you can't change the room you're in, is the actual practice.",
+      reflections: [
+        "In a situation you feel stuck in, what tiny inner choice — of attitude, attention, or response — is still actually yours?",
+        "Where have you handed over more freedom than the situation actually required?"
+      ],
+      practice: {
+        source: "Buddhism · Mindful Eating", title: "Gratitude Before Nourishment", duration: "5 min",
+        description: "Before eating, pause for five slow breaths and choose — freely, without being told to — one small way to eat this meal more slowly than usual.",
+        benefit: "Practicing a tiny, freely-chosen act builds the felt sense of inner freedom in low-stakes, everyday moments."
+      }
+    },
+    {
+      symbol: "मातृका", symbolFont: "deva", kanjiMeaning: "the sound-matrix",
+      tradition: "Shiva Sutra tradition · mātṛkā",
+      title: "The Hidden Power in Words",
+      summary: "This tradition describes mātṛkā, the matrix of sound and language, as a subtle power shaping perception itself — the idea that the words we habitually use don't just describe our experience, they help construct it. Calling a hard day 'a disaster' and calling it 'a lot' are, quietly, two different experiences built from two different words.",
+      insight: "The words you reach for aren't neutral labels. They're part of what you're building.",
+      deeper: "Notice the difference between telling a friend 'today was an absolute disaster' and 'today was a lot' — same set of facts, two very different emotional weights, built entirely by word choice. The same happens when you text 'I'm fine' through gritted teeth; the words themselves start to convince you nothing's wrong, even while your shoulders stay up around your ears. Try, for one day, catching yourself mid-complaint and consciously downgrading the word — 'annoying' instead of 'terrible,' 'tired' instead of 'exhausted' — and notice whether the felt experience actually shifts along with the language.",
+      reflections: [
+        "What word have you been using today to describe something hard — and is there a truer, less inflated word available?",
+        "How does your day feel different when you silently rename one frustration as merely 'inconvenient' rather than 'terrible'?"
+      ],
+      practice: {
+        source: "Reiki / Mantra · Resonance", title: "Om Chant Resonance", duration: "5 min",
+        description: "Sitting quietly, chant 'Om' softly three to five times, feeling the vibration in your chest and skull rather than focusing on the sound itself. Let silence follow each chant before the next.",
+        benefit: "Vocal resonance activates the vagus nerve and shifts attention from verbal thinking to pure bodily sensation."
+      }
+    },
+    {
+      symbol: "आवरण", symbolFont: "deva", kanjiMeaning: "the veil",
+      tradition: "Shiva Sutra tradition · mala",
+      title: "The Three Veils We Forget We're Wearing",
+      summary: "This tradition describes three subtle 'veils' (mala) that quietly narrow our sense of self: believing we're fundamentally incomplete, believing our actions are the whole measure of our worth, and mistaking the part for the whole. None of these are moral failures — they're described as more like fog a windshield collects without anyone noticing, until the view clears and the difference is obvious.",
+      insight: "You haven't been broken. You've been foggy — and fog lifts.",
+      deeper: "A single rejection email — from a job, a school, a date — can trigger a familiar inner script: 'see, I knew I wasn't good enough.' That script usually isn't really about this one email; it's an old fog settling back over a specific, ordinary setback. The same fog shows up when someone reduces their entire self-worth to their latest performance review or exam grade, as if nothing else about them exists. Naming it — 'this is the fog again, not a fact about me' — doesn't erase the disappointment, but it stops one bad afternoon from being read as proof of a permanent verdict.",
+      reflections: [
+        "Which of the three — feeling incomplete, over-identifying with your actions, or mistaking a part for the whole — feels most familiar to you today?",
+        "What would it feel like to treat that pattern as fog to be noticed rather than a flaw to fix?"
+      ],
+      practice: {
+        source: "Buddhism · Ānāpānasati", title: "Five-Minute Breath Awareness", duration: "5 min",
+        description: "Sit and breathe naturally. Each time a thought like 'I'm not enough' or 'I am only what I do' appears, simply note 'fog' and return attention to the breath.",
+        benefit: "Labeling self-critical patterns as 'fog' rather than truth creates a small but real gap between you and the belief."
+      }
+    },
+    {
+      symbol: "भैरव", symbolFont: "deva", kanjiMeaning: "fearless awareness",
+      tradition: "Shiva Sutra tradition · Bhairava",
+      title: "The Awareness Too Vast to Be Afraid",
+      summary: "Bhairava, a central figure in this tradition, represents awareness so vast and complete that fear has nowhere to attach itself — not because nothing frightening exists, but because that awareness was never the small, defensive self fear needs in order to take hold. It's less a deity to worship from a distance and more a description of what's available when identity stops shrinking to fit a single threatened role.",
+      insight: "Fear needs a small self to grip. The wider you feel, the less it has to hold onto.",
+      deeper: "Right before public speaking, most fear is specifically about a very small, very particular self — 'what if they think I'm incompetent,' 'what if I stumble over my words.' That fear needs a small, fragile 'me' to protect in order to function at all. If, just before walking on stage, you can feel yourself as something a little larger than that one nervous presenter — simply as the breath moving in and out rather than 'performer under evaluation' — the fear often loosens slightly, not because the stakes changed, but because it has less small self to grip onto.",
+      reflections: [
+        "In a moment of fear today, can you notice how small and specific the 'self' being protected actually is?",
+        "What happens to the fear's grip if, just for a breath, you feel larger than the role currently under threat?"
+      ],
+      practice: {
+        source: "Reiki · Grounding", title: "Earth Connection Visualization", duration: "7 min",
+        description: "Stand with feet grounded and imagine your awareness gently expanding to fill the whole room, then the whole building, then settle back to a comfortable, steady sense of space around you.",
+        benefit: "Deliberately expanding felt awareness, even briefly, reduces the tunnel-vision that fear and anxiety tend to create."
+      }
+    },
+    {
+      symbol: "चक्र", symbolFont: "deva", kanjiMeaning: "the wheel of energies",
+      tradition: "Shiva Sutra tradition · śakti-cakra",
+      title: "Gathering the Scattered Wheel",
+      summary: "This tradition describes a 'wheel of energies' (śakti-cakra) — the many scattered forces of attention, emotion, and sense perception that usually spin outward in different directions at once. Uniting them, even briefly, is said to dissolve the usual sense of a fragmented self into something more whole. Most days, we're pulled six directions by six devices, six worries, six roles; the practice is simply gathering the spokes back toward the center.",
+      insight: "You don't need fewer things happening. You need your attention gathered rather than scattered across all of them at once.",
+      deeper: "A typical hour might involve half-writing an email, checking a notification, half-reading a group chat, and glancing at a headline, all within ninety seconds — six spokes of the wheel spinning in six directions simultaneously. None of those six things individually is a problem; the scattering itself is what leaves you exhausted by 3pm despite not having 'done much.' A simple daily practice: pick one 15-minute block and do exactly one of those six things, phone in another room, and notice how different plain, gathered attention feels from the usual scatter — often more restful than an actual break.",
+      reflections: [
+        "Right now, how many directions is your attention actually split across?",
+        "What is one thing you could set down for the next hour, just to let the wheel slow?"
+      ],
+      practice: {
+        source: "Buddhism · Noble Silence", title: "Ten Minutes of Silence", duration: "10 min",
+        description: "Sit in silence with no phone, screen, or sound. Let every scattered thread of attention — a task, a worry, a sound — simply be noticed and gently released, one at a time.",
+        benefit: "Removing external input for a short window lets naturally scattered attention settle back toward a single center."
+      }
+    },
+    {
+      symbol: "विलय", symbolFont: "deva", kanjiMeaning: "dissolving / merging",
+      tradition: "Shiva Sutra tradition · viśva-samhāra",
+      title: "Letting the World Rest Inside You",
+      summary: "One teaching in this tradition describes a practice of drawing the sense of an outer, separate universe back into unity with consciousness itself, especially in deep meditation — not as an escape from the world, but as a temporary rest from constantly maintaining the felt boundary between 'in here' and 'out there.' Even a few minutes of letting that boundary soften can feel like setting down a weight you didn't know you were carrying.",
+      insight: "Some of your tiredness isn't from the world. It's from the effort of constantly holding it at arm's length.",
+      deeper: "Some kinds of tiredness aren't from doing too much, but from a low hum of vigilance running underneath everything — staying slightly braced walking through a crowded station, staying slightly 'on' through an entire work party in case you're being evaluated. That hum is the effort of constantly maintaining a hard boundary between 'me' and 'everything out there.' A few minutes of consciously letting that boundary go slack — sitting somewhere safe and simply not scanning for threats or judgment for five minutes — often reveals how much energy was quietly being spent on the boundary itself, separate from anything actually happening.",
+      reflections: [
+        "Where today have you been working hard to keep 'the world' and 'yourself' at a clear distance?",
+        "What would it feel like to let that boundary rest, just for the length of one slow breath?"
+      ],
+      practice: {
+        source: "Reiki · Self-Treatment", title: "Hands-on Heart Self-Healing", duration: "10 min",
+        description: "Rest both palms over your chest, close your eyes, and simply let your breathing slow. With each exhale, silently imagine setting down the effort of keeping the world at a distance.",
+        benefit: "This gentle self-touch and slowed breathing softens hypervigilance, the low-grade tension of always staying 'on guard.'"
+      }
+    },
+    {
+      symbol: "शरीर", symbolFont: "deva", kanjiMeaning: "the body",
+      tradition: "Shiva Sutra tradition · kalā-śarīra",
+      title: "The Body as an Instrument, Not a Cage",
+      summary: "This tradition describes the body as a vessel of skills and expression (kalā-śarīra) — not a burden dragging consciousness down, but the very instrument through which awareness plays, creates, and connects. A dancer's body isn't in the way of the dance; it is how the dance happens at all. The same is true, more quietly, of an ordinary body moving through an ordinary day.",
+      insight: "Your body isn't what's keeping you from something higher. It's how anything gets expressed at all.",
+      deeper: "It's common to shower while mentally drafting tomorrow's to-do list, or eat an entire lunch at your desk without registering a single flavor — treating the body as a chore to get through on the way to the 'real' mental business of the day. The alternative isn't quitting your job to become a dancer; it's noticing, once today, one physical action — washing a dish, walking to the mailbox, stretching before bed — and doing it as if it were the point, not just the means to something else.",
+      reflections: [
+        "Where today have you treated your body as an obstacle rather than the means by which anything gets done or felt?",
+        "What is one small, physical action today you could do with more presence, as an expression rather than a chore?"
+      ],
+      practice: {
+        source: "Buddhism · Mindful Movement", title: "Mindful Walking (Kinhin)", duration: "10 min",
+        description: "Walk slowly and, instead of ignoring your body to think, treat each step as a small, deliberate expression of being alive — an instrument being played, not a machine being operated.",
+        benefit: "Reframing routine movement as expression rather than mere transport increases embodied presence and reduces autopilot."
+      }
+    },
+    {
+      symbol: "स्वप्न", symbolFont: "deva", kanjiMeaning: "the dream state",
+      tradition: "Shiva Sutra tradition · svapna",
+      title: "What Dreams Are Made Of",
+      summary: "Alongside waking and deep sleep, this tradition treats the dream state as a genuine mode of consciousness worth respecting, not dismissing — a nightly demonstration that the mind can construct entire vivid worlds from nothing but itself. If consciousness can build a convincing world every single night without any outside material, it's worth wondering how much of the waking world is also, quietly, being built rather than simply received.",
+      insight: "Every night, your own mind proves it can build a whole world from nothing but itself. Waking life may be less 'given' and more 'built' than it feels.",
+      deeper: "Waking up rattled from a dream where a coworker humiliated you in a meeting that never happened is a strange but common experience — and often the dream is pointing, in a roundabout way, at a real daytime feeling of being undervalued or dismissed by that person. You don't need to interpret every dream like a puzzle, but the ones that leave a strong emotional residue are worth a moment's honest question: what feeling was this actually about, and is there a smaller, real version of it worth addressing while awake?",
+      reflections: [
+        "What is a dream you remember vividly, and what might it have been quietly building or processing?",
+        "Where in waking life might you be 'constructing' more of your experience than you usually give yourself credit for?"
+      ],
+      practice: {
+        source: "Yogic Self-Inquiry", title: "Witnessing the Three States", duration: "5 min",
+        description: "Before sleep, lie quietly and set a gentle intention: 'Tonight, let me notice that I am dreaming, even briefly, while it happens.' No pressure to succeed — simply plant the intention.",
+        benefit: "Planting a gentle intention before sleep builds subtle metacognitive awareness that carries over into waking attentiveness too."
+      }
+    },
+    {
+      symbol: "कर्ता", symbolFont: "deva", kanjiMeaning: "the doer",
+      tradition: "Shiva Sutra tradition · kartṝtva",
+      title: "Loosening the Grip of 'I Did This'",
+      summary: "This tradition gently questions the felt sense of being the sole, separate 'doer' behind every action — noticing how much of any accomplishment actually depended on countless unseen conditions: other people, timing, circumstance, sheer luck. This isn't meant to erase effort or responsibility; it's meant to loosen the exhausting belief that you alone are carrying the entire weight of every outcome.",
+      insight: "You showed up and tried — real credit belongs there. The rest was never fully yours to carry alone.",
+      deeper: "When a project fails, it's tempting to conclude 'I failed' as if you were the sole cause, ignoring the budget cut, the shifted deadline, and the teammate who left mid-project. The same distortion runs the other way too — quietly believing a lucky break was entirely earned, with no acknowledgment of timing or help along the way. A lighter daily habit is asking after any big win or loss: what part of this was genuinely mine, and what part belonged to circumstances I didn't control? Usually the honest answer is humbler than either the guilt or the pride first suggested.",
+      reflections: [
+        "In something you're proud of, how many unseen people, timings, or circumstances quietly helped make it possible?",
+        "Where are you carrying more responsibility for an outcome than actually belongs to you alone?"
+      ],
+      practice: {
+        source: "Buddhism · Metta", title: "Loving-Kindness Meditation", duration: "10 min",
+        description: "Sit quietly and silently offer gratitude to three unseen people or circumstances that helped something in your life happen — not thanking yourself, just widening the frame of credit.",
+        benefit: "Widening the sense of who or what contributed to an outcome reliably reduces the isolating weight of over-responsibility."
+      }
+    },
+    {
+      symbol: "मौन", symbolFont: "deva", kanjiMeaning: "silence",
+      tradition: "Shiva Sutra tradition · mauna",
+      title: "Silence as the First Language",
+      summary: "This tradition treats silence not as the mere absence of speech but as a kind of original ground from which all speech, thought, and sound eventually arise and to which they return. Every sentence you'll speak today began in a wordless space, and will dissolve back into one. Silence, in this frame, isn't empty — it's the fuller thing, and words are the smaller thing borrowed from it.",
+      insight: "Silence isn't what's left when words run out. Words are what's borrowed, briefly, from silence.",
+      deeper: "Notice how quickly most silences in daily life get filled — a lull in conversation gets patched with small talk, and the second you're alone in a car or kitchen, a podcast or playlist goes on almost automatically. None of that is wrong, but it does mean genuine silence has become rare enough that many people feel mildly uncomfortable in it. Try, once today, leaving a natural pause in a conversation unfilled for three extra seconds, or driving one short trip with no audio at all, and notice what surfaces in that unfamiliar quiet — often something quieter and truer than what usually fills the space.",
+      reflections: [
+        "Before your next sentence today, can you notice the brief silence it rises out of?",
+        "What feels different about a conversation when you leave a little silence in it, rather than filling every gap?"
+      ],
+      practice: {
+        source: "Buddhism · Noble Silence", title: "Ten Minutes of Silence", duration: "10 min",
+        description: "Sit for ten minutes without speaking, listening, or reading. Simply notice how sounds — even inner mental ones — rise out of and settle back into a quieter ground.",
+        benefit: "Direct, repeated contact with silence reduces the compulsive need to fill every pause with words or noise."
+      }
+    },
+    {
+      symbol: "भाव", symbolFont: "deva", kanjiMeaning: "feeling / emotion",
+      tradition: "Shiva Sutra tradition · bhāva",
+      title: "The Weather, Not the Sky",
+      summary: "This tradition treats emotions (bhāva) as passing states that move through awareness the way weather moves through sky — vivid, real, and worth feeling fully, but never permanent, and never actually a description of the awareness they're passing through. A furious sky is still sky. A grieving sky is still sky. The weather changes; what it's happening within does not.",
+      insight: "You are not currently angry, or sad, or joyful. Weather is currently passing through the sky that you are.",
+      deeper: "After a rough night of sleep, it's easy to slide into 'I'm just a mess today' as though the mood were a permanent character update rather than a passing weather system caused mostly by exhaustion. A useful daily distinction: notice the difference between saying 'I am anxious' and 'anxiety is visiting today.' The second version leaves room for tomorrow to be different, because it correctly locates the anxiety as weather passing through you, not a new permanent identity you've acquired overnight.",
+      reflections: [
+        "What emotional 'weather' is passing through you right now, and can you feel it fully without becoming only that?",
+        "Has any emotion you've felt this week actually changed who is feeling it?"
+      ],
+      practice: {
+        source: "Buddhism · Ānāpānasati", title: "Five-Minute Breath Awareness", duration: "5 min",
+        description: "Sit and breathe naturally. As emotions arise, silently name the weather — 'storm,' 'fog,' 'clear sky' — without trying to change it, just noticing it pass.",
+        benefit: "Naming emotional weather metaphorically creates enough distance to feel a feeling fully without being fully consumed by it."
+      }
+    },
+    {
+      symbol: "कर्म", symbolFont: "deva", kanjiMeaning: "action",
+      tradition: "Shiva Sutra tradition · karma",
+      title: "Action Without the Extra Weight",
+      summary: "This tradition distinguishes ordinary action from action weighed down by constant self-referencing — 'what will this make people think of me,' 'what does this prove about who I am.' The same task, done with or without that extra narration running underneath it, can feel entirely different: light and direct, or heavy and performed. The suggestion is simply to notice how much of the weight of work is the work, and how much is the commentary about the work.",
+      insight: "The task itself is usually lighter than the story you're quietly telling about what it means for you to do it.",
+      deeper: "Compare cooking dinner simply because you're hungry and it needs doing, versus cooking dinner while running a constant internal narration about what a thoughtful partner this makes you. The second version turns an ordinary task into a quiet performance, complete with an audience of one judging how it's going. The practice is catching that narration mid-task — 'what does this say about me' — and simply returning to the actual chopping, actual stirring, letting the task be exactly as big as it is, no bigger.",
+      reflections: [
+        "Pick one task today — how much of its weight is the task, and how much is your commentary about what it says about you?",
+        "What would that same task feel like if you did it without narrating its meaning at all?"
+      ],
+      practice: {
+        source: "Reiki · Receiving", title: "Palms-to-Sky Meditation", duration: "8 min",
+        description: "Before starting a task today, sit briefly with open palms upward and silently set an intention to do the task itself, without narrating what it proves about you.",
+        benefit: "A brief intention-setting pause reduces the self-referential noise that makes ordinary tasks feel heavier than necessary."
+      }
+    },
+    {
+      symbol: "हृदय", symbolFont: "deva", kanjiMeaning: "the heart",
+      tradition: "Shiva Sutra tradition · hṛdaya",
+      title: "The Heart as the Meeting Point",
+      summary: "In this tradition, hṛdaya — 'the heart' — refers less to an organ or even to emotion, and more to a central point where awareness and the world are felt to genuinely meet, rather than merely observe each other from a distance. It's the difference between watching a sunset and actually letting it land somewhere in you. The practice each day is finding that meeting point again, rather than staying a spectator to your own life.",
+      insight: "You can watch your life from a careful distance, or let today actually land somewhere inside you. Only one of those is living it.",
+      deeper: "Reaching for your phone to photograph a sunset, rather than just watching it, is a small, common example of observing your life from a slight distance instead of actually meeting it. The same happens at a family dinner when your body is at the table but your mind is drafting tomorrow's presentation. Neither is a moral failure, but it's worth noticing the pattern: how often today did you document or half-attend an experience rather than actually let it land? Picking just one moment to fully arrive in is usually enough to feel the difference.",
+      reflections: [
+        "What is one moment today you watched from a distance that you could instead let actually land inside you?",
+        "When did you last feel something fully meet you, rather than just pass by you?"
+      ],
+      practice: {
+        source: "Reiki · Self-Treatment", title: "Hands-on Heart Self-Healing", duration: "10 min",
+        description: "Rest both palms over your chest and bring to mind one good thing from today. Rather than just thinking about it, pause and let yourself actually feel it land, right where your hands rest.",
+        benefit: "Deliberately pairing a positive memory with physical touch over the heart deepens emotional processing beyond mere thought."
+      }
+    },
+    {
+      symbol: "बोध", symbolFont: "deva", kanjiMeaning: "realization",
+      tradition: "Shiva Sutra tradition · pratyabhijñā",
+      title: "Recognition, Not Achievement",
+      summary: "A related idea in this broader tradition, pratyabhijñā, translates roughly as 'recognition' — the suggestion that awakening isn't a distant achievement to be earned through years of effort, but a simple, sudden recognizing of what was already fully present, like realizing the necklace you'd been searching for was around your neck the whole time. This doesn't make the search pointless; the search is often exactly what's needed to finally look in the right place.",
+      insight: "You're not far from what you're seeking. You may simply not yet have recognized it as already here.",
+      deeper: "Many people spend years chasing a dramatic, career-sized answer to 'what's my purpose,' while a quieter version of exactly that purpose — patiently teaching a younger sibling, tending a garden every Sunday, being the friend people call in a crisis — was already fully present and simply not counted as significant enough to notice. The search for purpose isn't wasted; it's often what finally makes you look closely enough to recognize what was there all along. Tonight, instead of asking 'what am I missing,' try asking 'what have I been quietly doing for years that I never gave credit as mattering?'",
+      reflections: [
+        "What have you been striving hard toward that might, quietly, already be present in some form?",
+        "Can you recall a moment of sudden recognition — not learning something new, but suddenly seeing something that was always there?"
+      ],
+      practice: {
+        source: "Buddhism · Noble Silence", title: "Ten Minutes of Silence", duration: "10 min",
+        description: "Sit in silence and simply ask yourself once, gently: 'What if what I'm looking for is already here?' Then let the question rest, without forcing an answer.",
+        benefit: "Holding an open question without forcing resolution often allows a quieter, more direct kind of insight to surface on its own."
+      }
+    },
+    {
+      symbol: "निद्रा", symbolFont: "deva", kanjiMeaning: "sleep",
+      tradition: "Shiva Sutra tradition · suṣupti",
+      title: "Returning to the Source Each Night",
+      summary: "This tradition treats deep, dreamless sleep not as mere shutdown but as a nightly return to an undivided source beneath thought and image — the one state, curiously, that every single person on earth touches every day regardless of belief or background. You don't remember it, yet you rise from it renewed; something in that nightly disappearance restores you, even without a story to tell about it.",
+      insight: "Every night, without any effort or belief required, you dissolve into something whole and return renewed. You've already touched this a thousand times.",
+      deeper: "Many people treat falling asleep as an obstacle — 'lost time,' something productivity culture treats almost as a failure to optimize away. But every person, regardless of belief or achievement, dissolves nightly into the same undifferentiated rest and rises from it restored, with zero effort or special technique required to get there. Tonight, instead of scrolling until you collapse from exhaustion, try treating the transition into sleep as an actual arrival somewhere — a nightly return — rather than simply the end of screen time forced on you by tiredness.",
+      reflections: [
+        "What does it feel like to consider that you touch something whole and undivided every single night, whether or not you remember it?",
+        "How might tonight's sleep feel different if you approached it as a return rather than simply a shutdown?"
+      ],
+      practice: {
+        source: "Yogic Self-Inquiry", title: "Witnessing the Three States", duration: "5 min",
+        description: "As you lie down tonight, silently offer a small thank-you to sleep itself before drifting off — treating it as a return to rest rather than a mere necessity to get through.",
+        benefit: "Approaching sleep with gratitude rather than urgency has been shown to ease the mental resistance that often delays falling asleep."
+      }
+    }
+  ];
+
+  /* ==========================================================================
+     §STATE — deterministic day-seeded selection + persistence
+     ========================================================================== */
+  const STORAGE_KEY = "kansho_state_v1";
+
+  function dayOfYear(d){
+    const start = new Date(d.getFullYear(), 0, 0);
+    const diff = d - start;
+    return Math.floor(diff / 86400000);
+  }
+
+  function dateKey(d){
+    return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveState(s){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }catch(e){}
+  }
+
+  const now = new Date();
+  const todayKey = dateKey(now);
+  const idx = dayOfYear(now) % DAILY_CONTENT.length;
+  const today = DAILY_CONTENT[idx];
+
+  let state = loadState();
+  if(!state.firstOpen) state.firstOpen = todayKey;
+  if(state.lastDate !== todayKey){
+    state.lastDate = todayKey;
+    state.completedToday = false;
+  }
+  saveState(state);
+
+  // cache today's content for true offline access (no network dependency at all,
+  // but this mirrors how a fetched-JSON version would cache its response)
+  try{ localStorage.setItem("kansho_today_cache_v1", JSON.stringify({date: todayKey, content: today})); }catch(e){}
+
+  /* ==========================================================================
+     §RENDER
+     ========================================================================== */
+  function greetingForHour(h){
+    if(h < 5) return "Still awake, still awareness";
+    if(h < 12) return "Good morning";
+    if(h < 17) return "Good afternoon";
+    if(h < 21) return "Good evening";
+    return "Good night, gently";
+  }
+
+  function render(){
+    document.getElementById("greeting").textContent = greetingForHour(now.getHours());
+    document.getElementById("dateLine").textContent = now.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+
+    const daysSince = Math.max(1, Math.floor((new Date(todayKey) - new Date(state.firstOpen)) / 86400000) + 1);
+    document.getElementById("dayCount").textContent = "Day " + daysSince + " together";
+    document.getElementById("footerDay").textContent = daysSince;
+
+    const heroKanjiEl = document.getElementById("heroKanji");
+    heroKanjiEl.textContent = today.symbol;
+    heroKanjiEl.classList.toggle("is-deva", today.symbolFont === "deva");
+    heroKanjiEl.style.fontFamily = today.symbolFont === "deva"
+      ? "'Noto Serif Devanagari', serif" : "'Shippori Mincho', serif";
+    document.getElementById("footerKanji").textContent = today.symbol;
+    document.getElementById("footerKanji").style.fontFamily = today.symbolFont === "deva"
+      ? "'Noto Serif Devanagari', serif" : "'Shippori Mincho', serif";
+    document.title = "Turiya · " + today.title;
+
+    document.getElementById("storyTradition").textContent = today.tradition;
+    document.getElementById("storyTitle").textContent = today.title;
+    document.getElementById("storySummary").textContent = today.summary;
+    document.getElementById("storyInsight").textContent = today.insight;
+
+    const list = document.getElementById("reflectionList");
+    list.innerHTML = "";
+    today.reflections.forEach(q => {
+      const li = document.createElement("li");
+      li.textContent = q;
+      list.appendChild(li);
+    });
+
+    document.getElementById("deeperText").textContent = today.deeper;
+
+    document.getElementById("practiceSource").textContent = today.practice.source;
+    document.getElementById("practiceTitle").textContent = today.practice.title;
+    document.getElementById("practiceDuration").textContent = today.practice.duration;
+    document.getElementById("practiceDesc").textContent = today.practice.description;
+    document.getElementById("practiceBenefit").textContent = today.practice.benefit;
+
+    updateCompleteButton();
+  }
+
+  function updateCompleteButton(){
+    const btn = document.getElementById("completeBtn");
+    const label = document.getElementById("completeLabel");
+    if(state.completedToday){
+      btn.classList.add("done");
+      label.textContent = "Received for today ✓";
+    } else {
+      btn.classList.remove("done");
+      label.textContent = "Mark as complete";
+    }
+  }
+
+  /* ==========================================================================
+     §INTERACTION — practice completion
+     ========================================================================== */
+  const completeBtn = document.getElementById("completeBtn");
+  const completionOverlay = document.getElementById("completion");
+  const completionClose = document.getElementById("completionClose");
+
+  completeBtn.addEventListener("click", () => {
+    if(state.completedToday) return;
+    state.completedToday = true;
+    saveState(state);
+    updateCompleteButton();
+    completionOverlay.classList.add("show");
+  });
+  completionClose.addEventListener("click", () => completionOverlay.classList.remove("show"));
+  completionOverlay.addEventListener("click", (e) => {
+    if(e.target === completionOverlay) completionOverlay.classList.remove("show");
+  });
+
+  /* ==========================================================================
+     §BOOT — offline banner + loading sequence + midnight auto-refresh
+     ========================================================================== */
+  function updateOnlineBanner(){
+    document.getElementById("offlineBanner").classList.toggle("show", !navigator.onLine);
+  }
+  window.addEventListener("online", updateOnlineBanner);
+  window.addEventListener("offline", updateOnlineBanner);
+
+  // schedule a reload at the next local midnight so content rotates automatically
+  function scheduleMidnightRefresh(){
+    const next = new Date();
+    next.setHours(24,0,5,0);
+    setTimeout(() => location.reload(), next - new Date());
+  }
+
+  function boot(){
+    render();
+    updateOnlineBanner();
+    scheduleMidnightRefresh();
+
+    document.getElementById("loader").classList.add("hidden");
+    document.getElementById("app").classList.add("in");
+  }
+
+  if(document.readyState === "complete" || document.readyState === "interactive"){
+    setTimeout(boot, 550); // brief, intentional pause — arriving, not loading
+  } else {
+    window.addEventListener("DOMContentLoaded", () => setTimeout(boot, 550));
+  }
+
+})();
+</script>
+</body>
+</html>
