@@ -1,4 +1,5 @@
 <div align="center">
+<img width="1841" height="888" alt="image" src="https://github.com/user-attachments/assets/50ca036d-dae1-452f-9c0e-133cc633b713" />
 
 
 # 念 Nen
